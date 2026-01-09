@@ -21,8 +21,10 @@ public class MembroEquipeController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> PostAsync(MembroEquipeCadastroEnvioDTO novoMembroDTO)
     {
+        Console.WriteLine(novoMembroDTO.IdEquipe);
         MembroEquipe novoMembro = new()
         {
+            IdEquipe = novoMembroDTO.IdEquipe,   
             Nome = novoMembroDTO.Nome,
             Email = novoMembroDTO.Email,
             Telefone = novoMembroDTO.Telefone,
