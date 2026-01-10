@@ -12,9 +12,9 @@ public class ProjetoMigracaoCadastroEnvioDTO
 
     public Decimal OrcamentoPrevisto { get; set; }
 
-    public DateTime DataInicio { get; set; }
+    public DateTime? DataInicio { get; set; }
 
-    public DateTime DataFimPrevisto { get; set; }
+    public DateTime? DataFimPrevisto { get; set; }
 
     public string JustificativaNegocio { get; set; } = string.Empty;
 

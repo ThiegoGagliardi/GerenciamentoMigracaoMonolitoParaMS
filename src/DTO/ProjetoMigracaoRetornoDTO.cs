@@ -16,11 +16,11 @@ public class ProjetoMigracaoRetornoDTO
 
     public Decimal OrcamentoGasto { get; set; }
 
-    public DateTime DataInicio { get; set; }
+    public DateTime? DataInicio { get; set; }
 
-    public DateTime DataFimPrevisto { get; set; }
+    public DateTime? DataFimPrevisto { get; set; }
 
-    public DateTime DataFimEfetiva { get; set; }
+    public DateTime? DataFimEfetiva { get; set; }
 
     public string JustificativaNegocio { get; set; } = string.Empty;
 

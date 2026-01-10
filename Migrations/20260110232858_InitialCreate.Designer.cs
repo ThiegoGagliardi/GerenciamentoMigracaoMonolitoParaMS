@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
 {
     [DbContext(typeof(MigracaoMonolitoParaMSDBContext))]
-    [Migration("20260109104814_InitialCreate")]
+    [Migration("20260110232858_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -107,13 +107,13 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("DataFimEfetiva")
+                    b.Property<DateTime?>("DataFimEfetiva")
                         .HasColumnType("Date");
 
-                    b.Property<DateTime>("DataFimPrevista")
+                    b.Property<DateTime?>("DataFimPrevista")
                         .HasColumnType("Date");
 
-                    b.Property<DateTime>("DataInicio")
+                    b.Property<DateTime?>("DataInicio")
                         .HasColumnType("Date");
 
                     b.Property<string>("NomeEtapa")
@@ -217,10 +217,10 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("DataConclusao")
+                    b.Property<DateTime?>("DataConclusao")
                         .HasColumnType("Date");
 
-                    b.Property<DateTime>("DataPrevisaoConclusao")
+                    b.Property<DateTime?>("DataPrevisaoConclusao")
                         .HasColumnType("Date");
 
                     b.Property<string>("Descricao")
@@ -308,13 +308,13 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("DataFimEfetiva")
+                    b.Property<DateTime?>("DataFimEfetiva")
                         .HasColumnType("Date");
 
-                    b.Property<DateTime>("DataFimPrevisto")
+                    b.Property<DateTime?>("DataFimPrevisto")
                         .HasColumnType("Date");
 
-                    b.Property<DateTime>("DataInicio")
+                    b.Property<DateTime?>("DataInicio")
                         .HasColumnType("Date");
 
                     b.Property<string>("Descricao")
@@ -393,7 +393,7 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
             modelBuilder.Entity("GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities.EtapaMigracao", b =>
                 {
                     b.HasOne("GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities.ProjetoMigracao", "Projeto")
-                        .WithMany()
+                        .WithMany("Etapas")
                         .HasForeignKey("ProjetoMigracaoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -465,6 +465,8 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                     b.Navigation("DominiosNegocios");
 
                     b.Navigation("Equipes");
+
+                    b.Navigation("Etapas");
 
                     b.Navigation("Metricas");
 

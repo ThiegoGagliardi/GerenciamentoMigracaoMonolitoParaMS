@@ -213,7 +213,7 @@
     </div>
 
     <script>
-        const API_BASE_URL = 'http://localhost:8090'; // Altere se sua API estiver em outro endereço
+        const API_BASE_URL = 'http://localhost:8090';
 
         const projectIdInput = document.getElementById('projectIdInput');
         const consultarBtn = document.getElementById('consultarBtn');
@@ -259,7 +259,7 @@
             loadingDiv.style.display = 'block';
 
             try {
-                // 1. Buscar detalhes do Projeto Principal
+               
                 const projectResponse = await fetch(`${API_BASE_URL}/Projetos/${projectId}`);
                 if (!projectResponse.ok) {
                     if (projectResponse.status === 404) {
@@ -270,7 +270,7 @@
                 const project = await projectResponse.json();
                 renderProjectDetails(project);
 
-                // 2. Buscar todas as sub-entidades em paralelo
+                
                 const subEntityPromises = [];
 
                 // Objetivos
@@ -324,11 +324,11 @@
                     subEntityPromises.push(fetchEntitiesByIds(project.metricasIds, '/Microservico', 'metricasList', renderMetricas));
                 } else {
                     document.getElementById('metricasList').innerHTML = '<li>Nenhuma métrica encontrada.</li>';
-                }                
+                }
 
                 // eTAPAS
-                if (project.EtapasIds && project.EtapasIds.length > 0) {
-                    renderList('etapasList', project.EtapasIds, renderEtapaMigracao);
+                if (project.etapasIds && project.etapasIds.length > 0) {
+                    subEntityPromises.push(fetchEntitiesByIds(project.etapasIds,'/EtapaMigracao','etapasList', renderEtapaMigracao));
                 } else {
                     document.getElementById('etapasList').innerHTML = '<li>Nenhuma etapa encontrada.</li>';
                 }
@@ -424,8 +424,7 @@
 
         // --- Funções de Renderização de Entidades ---       
         function renderProjectDetails(project) {
-            console.log(project)
-           
+                       
             document.getElementById('projId').textContent = project.id;
             document.getElementById('projNome').textContent = project.nome;
             document.getElementById('projDescricao').textContent = project.descricao;
@@ -455,6 +454,7 @@
                 <p><strong>Nome:</strong> ${dom.nome}</p>
                 <p><strong>Responsável:</strong> ${dom.responsavelDominio}</p>
                 <p><strong>Status Migração:</strong> ${dom.statusMigracao}</p>
+                <p><strong><a target="_blank" href=EditaDominioNegocio.htm?id=${dom.id}>Editar</a></strong></p>
             `;
         }
 
@@ -492,7 +492,8 @@
                 <p><strong>ID:</strong> ${mt.id}</p>
                 <p><strong>Nome:</strong> ${mt.nome}</p>
                 <p><strong>Valor Alvo:</strong> ${mt.valorMeta}</p>
-                <p><strong>Valor Atual:</strong> ${mt.valorAtual}</p>                
+                <p><strong>Valor Atual:</strong> ${mt.valorAtual}</p>
+                <p><strong><a target="_blank" href=EditaMetrica.htm?id=${mt.id}>Editar</a></strong></p>                
             `;
         }
 
@@ -513,6 +514,7 @@
                 <p><strong>Status:</strong> ${et.status}</p>
                 <p><strong>Data Início:</strong> ${formatDate(et.dataInicio)}</p>
                 <p><strong>Data Fim Prevista:</strong> ${formatDate(et.dataFimPrevista)}</p>
+                <p><strong><a target="_blank" href=EditaEtapaMigracao.htm?id=${et.id}>Editar</a></strong></p>
             `;
         }
 

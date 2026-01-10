@@ -160,9 +160,9 @@ public class ProjetosController : ControllerBase
         {
             projetoDTO.EquipesEnvolvidasIds.Add(d.Id.ToString());
         }
-
+        
         foreach (var e in projetoLocalizado.Etapas)
-        {
+        {        
             projetoDTO.EtapasIds.Add(e.Id.ToString());
         }                                               
 

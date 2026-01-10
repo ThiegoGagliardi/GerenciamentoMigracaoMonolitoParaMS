@@ -37,14 +37,15 @@ public class ProjetosMigracaoConfiguration : IEntityTypeConfiguration<ProjetoMig
 
         builder.Property(p => p.DataInicio)
                .HasColumnType("Date")
-               .IsRequired();
+               .IsRequired(false);
 
         builder.Property(p => p.DataFimPrevisto)
                .HasColumnType("Date")
-               .IsRequired();
+               .IsRequired(false);
 
         builder.Property(p => p.DataFimEfetiva)
-               .HasColumnType("Date");               
+               .HasColumnType("Date")
+               .IsRequired(false);                
 
         builder.Property(p => p.OrcamentoPrevisto)
                .HasColumnType("decimal(12,4)")

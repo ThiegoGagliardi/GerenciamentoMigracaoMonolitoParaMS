@@ -22,9 +22,9 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                     Responsavel = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     OrcamentoPrevisto = table.Column<decimal>(type: "decimal(12,4)", nullable: false, defaultValue: 0m),
                     OrcamentoGasto = table.Column<decimal>(type: "decimal(12,4)", nullable: false, defaultValue: 0m),
-                    DataInicio = table.Column<DateTime>(type: "Date", nullable: false),
-                    DataFimPrevisto = table.Column<DateTime>(type: "Date", nullable: false),
-                    DataFimEfetiva = table.Column<DateTime>(type: "Date", nullable: false),
+                    DataInicio = table.Column<DateTime>(type: "Date", nullable: true),
+                    DataFimPrevisto = table.Column<DateTime>(type: "Date", nullable: true),
+                    DataFimEfetiva = table.Column<DateTime>(type: "Date", nullable: true),
                     Justificativa_Negocio = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Tecnologias_Backend = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Tecnologias_FrontEnd = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
@@ -89,9 +89,9 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                     Id_Projeto_Migracao = table.Column<int>(type: "int", nullable: false),
                     NomeEtapa = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Observacoes = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DataInicio = table.Column<DateTime>(type: "Date", nullable: false),
-                    DataFimPrevista = table.Column<DateTime>(type: "Date", nullable: false),
-                    DataFimEfetiva = table.Column<DateTime>(type: "Date", nullable: false),
+                    DataInicio = table.Column<DateTime>(type: "Date", nullable: true),
+                    DataFimPrevista = table.Column<DateTime>(type: "Date", nullable: true),
+                    DataFimEfetiva = table.Column<DateTime>(type: "Date", nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
@@ -187,8 +187,8 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                     RepositorioCodigo = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Tecnologias = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
-                    DataPrevisaoConclusao = table.Column<DateTime>(type: "Date", nullable: false),
-                    DataConclusao = table.Column<DateTime>(type: "Date", nullable: false)
+                    DataPrevisaoConclusao = table.Column<DateTime>(type: "Date", nullable: true),
+                    DataConclusao = table.Column<DateTime>(type: "Date", nullable: true)
                 },
                 constraints: table =>
                 {

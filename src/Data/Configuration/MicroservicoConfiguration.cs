@@ -32,10 +32,12 @@ public class MicroservicoConfiguration : IEntityTypeConfiguration<Microservico>
                .HasMaxLength(200); 
 
         builder.Property(m => m.DataPrevisaoConclusao)
-               .HasColumnType("Date");  
+               .HasColumnType("Date")
+               .IsRequired(false);   
 
         builder.Property(m => m.DataConclusao)
-               .HasColumnType("Date");
+               .HasColumnType("Date")
+               .IsRequired(false); 
 
         builder.Property(m => m.Status)
                .HasColumnType("int");

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Métricas</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"],
+        input[type="date"],
+        textarea,
+        select {
+            width: calc(100% - 22px); /* Ajuste para padding e border */
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+            box-sizing: border-box; /* Garante que padding e border não aumentem a largura */
+        }
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1em;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Editar Domínio de Negócio</h1>
+
+    <div id="loading" class="loading">Carregando...</div>
+    <div id="message" class="message" style="display: none;"></div>
+
+    <form id="editaForm">
+        <h1>Cadastrar Nova Métrica</h1>
+
+        <form id="cadastroForm">
+
+            <div class="form-group">
+                <label for="nome">Nome da Métrica:</label>
+                <input type="text" id="nome" required>
+            </div>
+
+            <div class="form-group">
+                <label for="valorMeta">Valor Meta:</label>
+                <input type="text" id="valorMeta" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label for="valorAtual">Valor Atual:</label>
+                <input type="text" id="valorAtual" step="0.01" required>
+            </div>
+
+                
+        <br><br>
+        <button type="button" id="btnSalvar">Salvar</button> <br> <br>
+        <button type="button" id="btnDeletar">Deletar</button> <br> <br>
+        <button type="button" id="btnRecarregar">Recarregar</button>
+    </form>
+  </div>
+    <script>
+        
+        const API_BASE_URL = 'http://localhost:8090'; 
+        const ENDPOINT = '/Metricas';
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');       
+
+        function showMessage(message, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = message;
+            msgDiv.className = `message ${type}`;
+            msgDiv.style.display = 'block';
+            setTimeout(() => {
+                msgDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function setLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        async function loadData() {      
+            if (!id) {
+                showMessage('ID não fornecido na querystring. Use ?id=123', 'error');
+                return;
+            }
+
+            setLoading(true);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${ENDPOINT}/${id}`, {
+
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) throw new Error(`Erro: ${response.status}`);
+
+                const data = await response.json();
+                populateForm(data);
+
+                showMessage('Dados carregados com sucesso.', 'success');
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showMessage('Timeout: A requisição demorou muito.', 'error');
+                } else {
+                    showMessage(`Erro ao carregar dados: ${error.message}`, 'error');
+                }
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function populateForm(data) {
+
+            document.getElementById('nome').value = data.nome || '';
+            document.getElementById('valorMeta').value = data.valorMeta | '';
+            document.getElementById('valorAtual').value = data.valorAtual || '';    
+        }
+
+        function validateForm() {
+            const nome = document.getElementById('nome').value.trim();
+            
+            if (!nome) {
+                showMessage('Nome é obrigatório.', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        async function saveData() {
+            if (!validateForm()) return;
+
+            const payload = {
+                Nome: document.getElementById('nome').value,
+                ValorMeta: document.getElementById('valorMeta').value,
+                ValorAtual: document.getElementById('valorAtual').value                
+            };
+
+            setLoading(true);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${ENDPOINT}/${id}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) throw new Error(`Erro: ${response.status}`);
+
+                showMessage('Dados salvos com sucesso.', 'success');
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showMessage('Timeout: A requisição demorou muito.', 'error');
+                } else {
+                    showMessage(`Erro ao salvar: ${error.message}`, 'error');
+                }
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function deleteData() {
+            
+            if (!confirm('Tem certeza que deseja deletar?')) return;
+
+            setLoading(true);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}${ENDPOINT}/${id}`, {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'},
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) throw new Error(`Erro: ${response.status}`);
+
+                showMessage('Dados deletados com sucesso.', 'success');
+                document.getElementById('formDominioNegocio').reset();
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    showMessage('Timeout: A requisição demorou muito.', 'error');
+                } else {
+                    showMessage(`Erro ao deletar: ${error.message}`, 'error');
+                }
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        document.getElementById('btnSalvar').addEventListener('click', saveData);
+        document.getElementById('btnDeletar').addEventListener('click', deleteData);
+        document.getElementById('btnRecarregar').addEventListener('click', loadData);
+
+        window.addEventListener('load', loadData);
+    </script>
+</body>
+</html>

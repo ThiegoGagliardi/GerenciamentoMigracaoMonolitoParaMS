@@ -20,46 +20,56 @@ public class EtapaMigracaoController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<EtapaMigracao>>> GetAsync([FromQuery] int? pagina, 
+    public async Task<ActionResult<List<EtapaMigracao>>> GetAsync([FromQuery] int? pagina,
                                                                    [FromQuery] int? quantidade)
     {
-        
+
         pagina = pagina ?? 1;
         quantidade = quantidade ?? 10;
 
-         var etapas = await this._context.EtapasMigracao
-                                  .Skip(((int)pagina - 1) * (int)quantidade)
-                                  .Take((int)quantidade)
-                                  .ToListAsync();
+        var etapas = await this._context.EtapasMigracao
+                                 .Skip(((int)pagina - 1) * (int)quantidade)
+                                 .Take((int)quantidade)
+                                 .ToListAsync();
 
         return etapas;
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<EtapaMigracao>> GetAsync(int id)
+    public async Task<ActionResult<EtapaMigracaoCadastroRetornoDTO>> GetAsync(int id)
     {
- 
+
         var etapaLocalizado = await _context.EtapasMigracao
                                         .FirstOrDefaultAsync(c => c.Id == id);
 
-        if (etapaLocalizado == null)        
+        if (etapaLocalizado == null)
             return NotFound();
 
-        return etapaLocalizado; 
+        EtapaMigracaoCadastroRetornoDTO etapaLocalizadoDTO = new()
+        {
+            Id        = etapaLocalizado.Id.ToString(), 
+            NomeEtapa = etapaLocalizado.NomeEtapa,
+            Observacoes = etapaLocalizado.Observacoes, 
+            DataInicio = etapaLocalizado.DataInicio.ToString(),
+            DataFimPrevista = etapaLocalizado.DataFimPrevista.ToString(),
+            DataFimEfetiva = etapaLocalizado.DataFimEfetiva.ToString(),
+            Status = etapaLocalizado.Status.ToString()
+        };
+
+        return etapaLocalizadoDTO;
     }
 
     [HttpPost]
     public async Task<IActionResult> PostAsync(EtapaMigracaoCadastroEnvioDTO EtapaDTO)
     {
         EtapaMigracao novaEtapa = new()
-        { 
+        {
+            ProjetoMigracaoId = EtapaDTO.ProjetoMigracaoId,
+            NomeEtapa = EtapaDTO.NomeEtapa,
+            DataInicio = EtapaDTO.DataInicio,
+            DataFimPrevista = EtapaDTO.DataFimPrevista,
 
-            ProjetoMigracaoId = EtapaDTO.ProjetoMigracaoId,            
-            NomeEtapa  = EtapaDTO.NomeEtapa,
-            DataInicio  = EtapaDTO.DataInicio,
-            DataFimPrevista = EtapaDTO.DataFimPrevista, 
-                        
-            Status = (EtapaStatus)Enum.Parse(typeof(EtapaStatus),EtapaDTO.Status,true),
+            Status = (EtapaStatus)Enum.Parse(typeof(EtapaStatus), EtapaDTO.Status, true),
             Observacoes = EtapaDTO.Observacoes
         };
 
@@ -69,7 +79,7 @@ public class EtapaMigracaoController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateAsync(int id, EtapaMigracao etapaAtualizada)
+    public async Task<IActionResult> UpdateAsync(int id, EtapaMigracaoAtualizacaoEnvioDTO etapaAtualizadaDTO)
     {
         var etapaLocalizado = await _context.EtapasMigracao
                                         .FirstOrDefaultAsync(d => d.Id == id);
@@ -77,12 +87,18 @@ public class EtapaMigracaoController : ControllerBase
         if (etapaLocalizado == null)
             return NotFound();
 
-        etapaAtualizada.Id = etapaLocalizado.Id;
+        etapaLocalizado.NomeEtapa = etapaAtualizadaDTO.NomeEtapa;        
+        etapaLocalizado.Observacoes = etapaAtualizadaDTO.Observacoes;
+        etapaLocalizado.DataInicio = etapaAtualizadaDTO.DataInicio;
+        etapaLocalizado.DataFimPrevista = etapaAtualizadaDTO.DataFimPrevista;
+        etapaLocalizado.DataFimEfetiva = etapaAtualizadaDTO.DataFimEfetiva;
+        etapaLocalizado.Status = (EtapaStatus)Enum.Parse(typeof(EtapaStatus), etapaAtualizadaDTO.Status, true);
+        etapaLocalizado.Observacoes = etapaAtualizadaDTO.Observacoes;    
 
-        _context.EtapasMigracao.Update(etapaAtualizada);
+        _context.EtapasMigracao.Update(etapaLocalizado);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetAsync), new { nome = etapaAtualizada.NomeEtapa, id = etapaAtualizada.Id }, etapaAtualizada);
+        return CreatedAtAction("Get", new { id = etapaLocalizado.Id }, etapaLocalizado);
     }
 
 

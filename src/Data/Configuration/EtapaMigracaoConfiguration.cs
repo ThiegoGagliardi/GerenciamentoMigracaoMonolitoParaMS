@@ -22,13 +22,16 @@ public class EtapaMigracaoConfiguration : IEntityTypeConfiguration<EtapaMigracao
                .HasMaxLength(100);             
 
         builder.Property(m => m.DataInicio)
-               .HasColumnType("Date");  
+               .HasColumnType("Date")
+               .IsRequired(false);   
 
         builder.Property(m => m.DataFimPrevista)
-               .HasColumnType("Date");
+               .HasColumnType("Date")
+               .IsRequired(false); 
 
         builder.Property(m => m.DataFimEfetiva)
-               .HasColumnType("Date");               
+               .HasColumnType("Date")
+               .IsRequired(false);               
 
         builder.Property(e => e.Status)
                .HasColumnName("Status")  

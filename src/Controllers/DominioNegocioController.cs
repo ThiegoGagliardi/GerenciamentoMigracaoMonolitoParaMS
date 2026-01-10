@@ -9,14 +9,14 @@ using GerenciamentoMigracaoMonolitoParaMS.src.DTO;
 namespace GerenciamentoMigracaoMonolitoParaMS.src.Controllers;
 
 [ApiController]
-[Route("[controller]")] 
+[Route("[controller]")]
 public class DominioNegocioController : ControllerBase
 {
     private MigracaoMonolitoParaMSDBContext _context;
 
     public DominioNegocioController(MigracaoMonolitoParaMSDBContext context)
     {
-        this._context = context;        
+        this._context = context;
     }
 
 
@@ -30,46 +30,56 @@ public class DominioNegocioController : ControllerBase
             ProjetoMigracaoId = novoDominioDTO.ProjetoMigracaoId,
             Descricao = novoDominioDTO.Descricao,
             ResponsavelDominio = novoDominioDTO.ResponsavelDominio,
-            StatusMigracao  = (DominioStatusMigracao) Enum.Parse(typeof(DominioStatusMigracao),novoDominioDTO.StatusMigracao,true)
-        };   
-             
+            StatusMigracao = (DominioStatusMigracao)Enum.Parse(typeof(DominioStatusMigracao), novoDominioDTO.StatusMigracao, true)
+        };
+
         await _context.DominiosNegocio.AddAsync(novoDominio);
         await _context.SaveChangesAsync();
-        return CreatedAtAction("Get", new {  id = novoDominio.Id }, novoDominio);
+        return CreatedAtAction("Get", new { id = novoDominio.Id }, novoDominio);
     }
 
 
     [HttpGet]
-    public async Task<ActionResult<List<DominioNegocio>>> GetAsync([FromQuery] int? pagina, 
+    public async Task<ActionResult<List<DominioNegocio>>> GetAsync([FromQuery] int? pagina,
                                                                    [FromQuery] int? quantidade)
     {
         pagina = pagina ?? 1;
         quantidade = quantidade ?? 10;
 
-         var dominios = await this._context.DominiosNegocio
-                                  .Skip(((int)pagina - 1) * (int)quantidade)
-                                  .Take((int)quantidade)
-                                  .ToListAsync();
+        var dominios = await this._context.DominiosNegocio
+                                 .Skip(((int)pagina - 1) * (int)quantidade)
+                                 .Take((int)quantidade)
+                                 .ToListAsync();
 
         return dominios;
     }
 
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<DominioNegocio>> Get(int id)
+    public async Task<ActionResult<DominioNegocioRetornoDTO>> Get(int id)
     {
- 
+
         var dominioLocalizado = await _context.DominiosNegocio
                                         .FirstOrDefaultAsync(c => c.Id == id);
 
-        if (dominioLocalizado == null)        
-            return NotFound();
+        if (dominioLocalizado == null)
+            return NotFound();            
 
-        return dominioLocalizado; 
+        DominioNegocioRetornoDTO dominioDTO = new()
+        {
+            Id = dominioLocalizado.Id.ToString(),
+            ProjetoMigracaoId = dominioLocalizado.ProjetoMigracaoId.ToString(),
+            Nome = dominioLocalizado.Nome,
+            Descricao = dominioLocalizado.Descricao,
+            ResponsavelDominio = dominioLocalizado.ResponsavelDominio,
+            StatusMigracao = dominioLocalizado.StatusMigracao.ToString()
+        };
+
+        return dominioDTO;
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateAsync(int id, DominioNegocio dominioAtualizado)
+    public async Task<IActionResult> UpdateAsync(int id,[FromBody]DominioNegocioAtualizacaoEnvioDTO dominioAtualizadoDTO)
     {
         var dominioLocalizado = await _context.DominiosNegocio
                                         .FirstOrDefaultAsync(d => d.Id == id);
@@ -77,12 +87,17 @@ public class DominioNegocioController : ControllerBase
         if (dominioLocalizado == null)
             return NotFound();
 
-        dominioAtualizado.Id = dominioLocalizado.Id;
+        dominioLocalizado.Nome = dominioAtualizadoDTO.Nome;
+        dominioLocalizado.Descricao = dominioAtualizadoDTO.Descricao;
+        dominioLocalizado.ResponsavelDominio = dominioAtualizadoDTO.ResponsavelDominio;
+        dominioLocalizado.StatusMigracao = (DominioStatusMigracao)Enum.Parse(
+                                             typeof(DominioStatusMigracao), 
+                                             dominioAtualizadoDTO.StatusMigracao, true);
 
-        _context.DominiosNegocio.Update(dominioAtualizado);
+        _context.DominiosNegocio.Update(dominioLocalizado);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("Get", new { id = dominioAtualizado.Id }, dominioAtualizado);
+        return CreatedAtAction("Get", new { id = dominioLocalizado.Id }, dominioLocalizado);
     }
 
     [HttpDelete("{id}")]
