@@ -83,14 +83,13 @@
 </head>
 <body>
   <div class="container">
-    <h1>Editar Domínio de Negócio</h1>
+    <h1>Editar Métrica</h1>
 
     <div id="loading" class="loading">Carregando...</div>
     <div id="message" class="message" style="display: none;"></div>
 
     <form id="editaForm">
-        <h1>Cadastrar Nova Métrica</h1>
-
+     
         <form id="cadastroForm">
 
             <div class="form-group">
@@ -173,9 +172,9 @@
         }
 
         function populateForm(data) {
-
+            
             document.getElementById('nome').value = data.nome || '';
-            document.getElementById('valorMeta').value = data.valorMeta | '';
+            document.getElementById('valorMeta').value = data.valorMeta || '';
             document.getElementById('valorAtual').value = data.valorAtual || '';    
         }
 
@@ -248,7 +247,7 @@
                 if (!response.ok) throw new Error(`Erro: ${response.status}`);
 
                 showMessage('Dados deletados com sucesso.', 'success');
-                document.getElementById('formDominioNegocio').reset();
+                document.getElementById('editaForm').reset();
             } catch (error) {
                 if (error.name === 'AbortError') {
                     showMessage('Timeout: A requisição demorou muito.', 'error');

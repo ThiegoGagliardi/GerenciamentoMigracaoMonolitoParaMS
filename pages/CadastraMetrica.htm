@@ -94,11 +94,6 @@
             </div>
 
             <div class="form-group">
-                <label for="objetivoId">ID do Objetivo (Opcional):</label>
-                <input type="text" id="objetivoId" placeholder="ID do Objetivo (se aplicável)">
-            </div>
-
-            <div class="form-group">
                 <label for="nome">Nome da Métrica:</label>
                 <input type="text" id="nome" required>
             </div>
@@ -135,16 +130,12 @@
             messageDiv.textContent = 'Enviando...';
 
             const projetoMigracaoId = document.getElementById('projetoMigracaoId').value;
-            const microservicoId = document.getElementById('microservicoId').value || null;
-            const objetivoId = document.getElementById('objetivoId').value || null; 
             const nome = document.getElementById('nome').value;
             const valorMeta = document.getElementById('valorMeta').value;
             const valorAtual = document.getElementById('valorAtual').value;
 
             const data = {
                 projetoMigracaoId: projetoMigracaoId,
-                microservicoId: microservicoId,
-                objetivoId: objetivoId,
                 nome: nome,
                 ValorMeta: valorMeta,
                 valorAtual: valorAtual
@@ -166,8 +157,6 @@
                     document.getElementById('cadastroForm').reset();
                     
                     document.getElementById('projetoMigracaoId').value = projetoMigracaoId;
-                    if (microservicoId) document.getElementById('microservicoId').value = microservicoId;
-                    if (objetivoId) document.getElementById('objetivoId').value = objetivoId;
                     
                 } else {
                     const errorText = await response.text();

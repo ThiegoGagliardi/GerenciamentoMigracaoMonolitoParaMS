@@ -80,16 +80,6 @@
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="dataAlvo">Data Alvo</label>
-          <input type="date" id="dataAlvo" required />
-        </div>
-
-        <div class="form-group full">
-          <label for="progressoAtual">Progresso Atual (opcional)</label>
-          <textarea id="progressoAtual" placeholder="Ex: Análise de gargalos concluída; iniciando otimização..."></textarea>
-        </div>
-
         <div class="form-group full">
           <button type="submit">Cadastrar Objetivo</button>
         </div>
@@ -139,8 +129,6 @@
       const tipo = document.getElementById('tipo').value;
       const prioridade = document.getElementById('prioridade').value;
       const status = document.getElementById('status').value;
-      const dataAlvo = document.getElementById('dataAlvo').value;
-      const progressoAtual = document.getElementById('progressoAtual').value.trim();
 
       const payload = {
         projetoMigracaoId,
@@ -148,9 +136,7 @@
         descricao,
         tipo,
         prioridade,
-        status,
-        dataAlvo: new Date(dataAlvo).toISOString(),
-        progressoAtual
+        status
       };
 
       try {
@@ -171,7 +157,6 @@
         const result = await resp.json();
         showMessage(`Objetivo "${result.titulo}" cadastrado com sucesso! ID: ${result.id}`, 'success');
 
-        // Limpa, mantendo o projetoMigracaoId para facilitar cadastros em sequência
         document.getElementById('cadastroForm').reset();
         document.getElementById('projetoMigracaoId').value = projetoMigracaoId;
       } catch (err) {

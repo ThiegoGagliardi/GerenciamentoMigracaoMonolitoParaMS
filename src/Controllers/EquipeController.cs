@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 using GerenciamentoMigracaoMonolitoParaMS.src.Data;
 using GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities;
+using GerenciamentoMigracaoMonolitoParaMS.src.DTO;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -17,37 +18,58 @@ public class EquipeController : ControllerBase
 
     public EquipeController(MigracaoMonolitoParaMSDBContext context)
     {
-        this._context = context;        
+        this._context = context;
     }
-    
+
     [HttpGet("{id}")]
-    public async Task<ActionResult<Equipe>> GetAsync(int id)
+    public async Task<ActionResult<EquipeRetornoDTO>> GetAsync(int id)
     {
 
         var equipeLocalizado = await _context.Equipes
-                                        .FirstOrDefaultAsync(c => c.Id == id);
+                                            .Include(e => e.Membros)
+                                            .Include(e => e.MicroservicosSobResponsabilidade)
+                                            .FirstOrDefaultAsync(c => c.Id == id);
 
-        if (equipeLocalizado == null)        
+        if (equipeLocalizado == null)
             return NotFound();
 
-        return equipeLocalizado; 
+        EquipeRetornoDTO equipeDTO = new()
+        {
+            Id = equipeLocalizado.Id,
+            ProjetoMigracaoId = equipeLocalizado.ProjetoMigracaoId,
+            Nome = equipeLocalizado.Nome,
+            Descricao = equipeLocalizado.Descricao,
+            LiderEquipe = equipeLocalizado.LiderEquipe
+        };
+
+        foreach (var m in equipeLocalizado.MicroservicosSobResponsabilidade )
+        {
+            equipeDTO.MicrosservicosIds.Add(m.Id.ToString());
+        };
+
+        foreach (var m in equipeLocalizado.Membros)
+        {
+            equipeDTO.MembrosIds.Add(m.Id.ToString());
+        };        
+
+        return equipeDTO;
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<Equipe>>> GetAsync([FromQuery] int? pagina, 
+    public async Task<ActionResult<List<Equipe>>> GetAsync([FromQuery] int? pagina,
                                                            [FromQuery] int? quantidade)
     {
 
         pagina = pagina ?? 1;
         quantidade = quantidade ?? 10;
 
-         var equipes = await this._context.Equipes
-                                  .Skip(((int)pagina - 1) * (int)quantidade)
-                                  .Take((int)quantidade)
-                                  .ToListAsync();
+        var equipes = await this._context.Equipes
+                                 .Skip(((int)pagina - 1) * (int)quantidade)
+                                 .Take((int)quantidade)
+                                 .ToListAsync();
 
         return equipes;
-    }    
+    }
 
     [HttpPost]
     public async Task<IActionResult> PostAsync(Equipe novaEquipe)
@@ -56,7 +78,7 @@ public class EquipeController : ControllerBase
         await _context.SaveChangesAsync();
         return CreatedAtAction("Get", new { id = novaEquipe.Id }, novaEquipe);
     }
-    
+
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateAsync(int id, Equipe equipeAtualizada)
     {
@@ -67,15 +89,17 @@ public class EquipeController : ControllerBase
         if (equipeLocalizado == null)
             return NotFound();
 
-        equipeAtualizada.Id = equipeLocalizado.Id;
+        equipeLocalizado.Nome = equipeAtualizada.Nome;
+        equipeLocalizado.Descricao = equipeAtualizada.Descricao;
+        equipeLocalizado.LiderEquipe = equipeAtualizada.LiderEquipe;
 
-        _context.Equipes.Update(equipeAtualizada);
+        _context.Equipes.Update(equipeLocalizado);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetAsync), new { nome = equipeAtualizada.Nome, id = equipeAtualizada.Id }, equipeAtualizada);
+        return CreatedAtAction("Get", new { id = equipeLocalizado.Id }, equipeLocalizado);
     }
 
-    
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteAsync(int id)
     {

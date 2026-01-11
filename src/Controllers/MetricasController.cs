@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 using GerenciamentoMigracaoMonolitoParaMS.src.Data;
 using GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities;
+using GerenciamentoMigracaoMonolitoParaMS.src.DTO;
 
 namespace GerenciamentoMigracaoMonolitoParaMS.src.Controllers;
 
@@ -36,7 +37,7 @@ public class MetricasController : ControllerBase
     public async Task<ActionResult<Metricas>> GetAsync(int id)
     {
         var metrica = await _context.Metricas
-                                        .FirstOrDefaultAsync(c => c.Id == id);
+                                        .FirstOrDefaultAsync(m => m.Id == id);
 
         if (metrica == null)        
             return NotFound();
@@ -45,20 +46,22 @@ public class MetricasController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateAsync(int id, Metricas metricaAtualizada)
+    public async Task<IActionResult> UpdateAsync(int id, MetricaAtualizacaoEnvioDTO metricaAtualizada)
     {
-        var metrica = await _context.MembrosEquipe
+        var metrica = await _context.Metricas
                                         .FirstOrDefaultAsync(d => d.Id == id);
 
         if (metrica == null)
             return NotFound();
 
-        metricaAtualizada.Id = metrica.Id;
+        metrica.Nome = metricaAtualizada.Nome;
+        metrica.ValorMeta = metricaAtualizada.ValorMeta;
+        metrica.ValorAtual = metricaAtualizada.ValorAtual;
 
-        _context.Metricas.Update(metricaAtualizada);
+        _context.Metricas.Update(metrica);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("Get", new { id = metricaAtualizada.Id }, metricaAtualizada);
+        return CreatedAtAction("Get", new { id = metrica.Id }, metrica);
     }
 
     [HttpDelete("{id}")]

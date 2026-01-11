@@ -160,7 +160,7 @@
             <p><strong>Tecnologias Frontend:</strong> <span id="projTechFrontend"></span></p>            
         </div>
 
-        <!-- Nova seção de Ações Rápidas -->
+
         <div id="quickActionsSection" class="quick-actions" style="display: none;">
             <h2>Ações Rápidas para este Projeto</h2>
             <div class="action-buttons">
@@ -172,7 +172,7 @@
                 <button id="btnCadastrarEtapa">Cadastrar Etapa</button>
             </div>
         </div>
-        <!-- Fim da nova seção -->
+
 
         <div id="subEntitiesOutput" style="display: none;">
             <div id="objetivosSection" class="sub-entity-section">
@@ -226,8 +226,7 @@
         let currentProjectId = null; 
 
         consultarBtn.addEventListener('click', fetchProjectData);
-
-        // Event Listeners para os novos botões
+        
         document.getElementById('btnCadastrarDominio').addEventListener('click', () => openCadastroPage('CadastraDominioNegocio.htm'));
         document.getElementById('btnCadastrarEquipe').addEventListener('click', () => openCadastroPage('CadastroEquipe.htm'));        
         document.getElementById('btnCadastrarMicroservico').addEventListener('click', () => openCadastroPage('CadastroMicroservicos.htm'));
@@ -294,11 +293,11 @@
                     document.getElementById('equipesList').innerHTML = '<li>Nenhuma equipe envolvida.</li>';
                 }
 
-                // Membros (precisa buscar os membros de todas as equipes encontradas)
+                // Membros 
                 const equipes = await (project.equipesEnvolvidasIds && project.equipesEnvolvidasIds.length > 0
                     ? Promise.all(project.equipesEnvolvidasIds.map(id => fetch(`${API_BASE_URL}/Equipe/${id}`).then(res => res.json())))
                     : Promise.resolve([]));
-                const allMembroIds = equipes.flatMap(e => e.membrosIds || []).filter((value, index, self) => self.indexOf(value) === index); // Remove duplicatas
+                const allMembroIds = equipes.flatMap(e => e.membrosIds || []).filter((value, index, self) => self.indexOf(value) === index);
                 if (allMembroIds.length > 0) {
                     subEntityPromises.push(fetchEntitiesByIds(allMembroIds, '/MembroEquipe', 'membrosList', renderMembro));
                 } else {
@@ -320,8 +319,8 @@
                 }
 
                 // Microservicos
-                if (project.metricasIds && project.metricasIds.length > 0) {
-                    subEntityPromises.push(fetchEntitiesByIds(project.metricasIds, '/Microservico', 'metricasList', renderMetricas));
+                if (project.microservicosIds && project.microservicosIds.length > 0) {
+                    subEntityPromises.push(fetchEntitiesByIds(project.microservicosIds, '/Microservico', 'microservicosList', renderMicroservico));
                 } else {
                     document.getElementById('metricasList').innerHTML = '<li>Nenhuma métrica encontrada.</li>';
                 }
@@ -392,6 +391,7 @@
                             console.error(`Erro ao buscar ${endpoint}/${id}: ${res.status}`);
                             return null;
                         }
+                        
                         return res.json();
                     })
                     .catch(err => {
@@ -422,7 +422,6 @@
             }
         }
 
-        // --- Funções de Renderização de Entidades ---       
         function renderProjectDetails(project) {
                        
             document.getElementById('projId').textContent = project.id;
@@ -445,6 +444,7 @@
                 <p><strong>Descrição:</strong> ${obj.descricao}</p>
                 <p><strong>Status:</strong> ${obj.status}</p>
                 <p><strong>Prioridade:</strong> ${obj.prioridade}</p>
+                <p><strong><a target="_blank" href=EditaObJetivoMigracao.htm?id=${obj.id}>Editar</a></strong></p>
             `;
         }
 
@@ -462,18 +462,21 @@
             return `
                 <p><strong>ID:</strong> ${eq.id}</p>
                 <p><strong>Nome:</strong> ${eq.nome}</p>
-                <p><strong>Líder:</strong> ${eq.leadEquipe}</p>
+                <p><strong>Líder:</strong> ${eq.liderEquipe}</p>
                 <p><strong>Membros IDs:</strong> ${eq.membrosIds ? eq.membrosIds.join(', ') : 'N/A'}</p>
-                <p><strong>MSs Responsáveis IDs:</strong> ${eq.microservicosSobResponsabilidadeIds ? eq.microservicosSobResponsabilidadeIds.join(', ') : 'N/A'}</p>
+                <p><strong>MSs Responsáveis IDs:</strong> ${eq.MicrosservicosIds ? eq.MicrosservicosIds.join(', ') : 'N/A'}</p>
+                <p><strong><a target="_blank" href=EditaEquipe.htm?id=${eq.id}>Editar</a></strong></p>
             `;
         }
 
         function renderMembro(mb) {
             return `
+               <p><strong>Equipe:</strong> ${mb.equipe}</p>
                 <p><strong>ID:</strong> ${mb.id}</p>
                 <p><strong>Nome:</strong> ${mb.nome}</p>
-                <p><strong>Papel:</strong> ${mb.papel}</p>
+                <p><strong>Posição:</strong> ${mb.posicao}</p>
                 <p><strong>Email:</strong> ${mb.email}</p>
+                <p><strong><a target="_blank" href=EditaMembroEquipe.htm?id=${mb.id}>Editar</a></strong></p>
             `;
         }
 
@@ -482,8 +485,9 @@
                 <p><strong>ID:</strong> ${ms.id}</p>
                 <p><strong>Nome:</strong> ${ms.nome}</p>
                 <p><strong>Status:</strong> ${ms.status}</p>
-                <p><strong>Equipe Responsável ID:</strong> ${ms.equipeResponsavelId}</p>
-                <p><strong>Tecnologias:</strong> ${ms.tecnologias ? ms.tecnologias : 'N/A'}</p>                
+                <p><strong>Equipe Responsável:</strong> ${ms.equipe ? ms.equipe : 'N/A'}</p>
+                <p><strong>Tecnologias:</strong> ${ms.tecnologias ? ms.tecnologias : 'N/A'}</p>
+                <p><strong><a target="_blank" href=EditaMicroservicos.htm?id=${ms.id}>Editar</a></strong></p>                
             `;
         }
 
@@ -491,9 +495,9 @@
             return `
                 <p><strong>ID:</strong> ${mt.id}</p>
                 <p><strong>Nome:</strong> ${mt.nome}</p>
-                <p><strong>Valor Alvo:</strong> ${mt.valorMeta}</p>
+                <p><strong>Valor Meta:</strong> ${mt.valorMeta}</p>
                 <p><strong>Valor Atual:</strong> ${mt.valorAtual}</p>
-                <p><strong><a target="_blank" href=EditaMetrica.htm?id=${mt.id}>Editar</a></strong></p>                
+                <p><strong><a target="_blank" href=EditaMetrica.htm?id=${mt.id}>Editar</a></strong></p>
             `;
         }
 

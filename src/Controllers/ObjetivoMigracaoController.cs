@@ -34,7 +34,7 @@ public class ObjetivoMigracaoController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<ObjetivoMigracao>> GetAsync(int id)
+    public async Task<ActionResult<ObjetivoMigracaoRetornoDTO>> GetAsync(int id)
     {
 
         var objetivo = await _context.ObjetivosMigracao
@@ -43,7 +43,24 @@ public class ObjetivoMigracaoController : ControllerBase
         if (objetivo == null)
             return NotFound();
 
-        return objetivo;
+        ObjetivoMigracaoRetornoDTO ObjetivoMigracaoDTO = new()
+        {
+            Id = objetivo.Id,
+
+            ProjetoMigracaoId = objetivo.ProjetoMigracaoId,
+
+            Titulo = objetivo.Titulo,
+
+            Descricao = objetivo.Descricao,
+
+            Tipo = objetivo.Tipo.ToString(),
+
+            Prioridade = objetivo.Prioridade.ToString(),
+
+            Status = objetivo.Status.ToString() 
+        };
+
+        return ObjetivoMigracaoDTO;
     }
 
 
@@ -57,11 +74,11 @@ public class ObjetivoMigracaoController : ControllerBase
 
             Titulo = novoObjetivoDTO.Titulo,
 
-            Descricao = novoObjetivoDTO.Descricao,            
+            Descricao = novoObjetivoDTO.Descricao,
 
-            Tipo = (ObjetivoTipo)Enum.Parse(typeof(ObjetivoTipo), novoObjetivoDTO.Status, true),
+            Tipo = (ObjetivoTipo)Enum.Parse(typeof(ObjetivoTipo), novoObjetivoDTO.Tipo, true),
 
-            Prioridade = (ObjetivoPrioridade)Enum.Parse(typeof(ObjetivoPrioridade), novoObjetivoDTO.Status, true),
+            Prioridade = (ObjetivoPrioridade)Enum.Parse(typeof(ObjetivoPrioridade), novoObjetivoDTO.Prioridade, true),
 
             Status = (ObjetivoStatus)Enum.Parse(typeof(ObjetivoStatus), novoObjetivoDTO.Status, true)
         };
@@ -74,20 +91,20 @@ public class ObjetivoMigracaoController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteAsync(int id)
     {
-        var dominioLocalizado = await _context.ObjetivosMigracao
+        var objetivo = await _context.ObjetivosMigracao
                                         .FirstOrDefaultAsync(d => d.Id == id);
 
-        if (dominioLocalizado == null)
+        if (objetivo == null)
             return NotFound();
 
-        _context.ObjetivosMigracao.Remove(dominioLocalizado);
+        _context.ObjetivosMigracao.Remove(objetivo);
         await _context.SaveChangesAsync();
 
         return NoContent();
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, ObjetivoMigracao objetivoAtualizado)
+    public async Task<IActionResult> Update(int id, ObjetivoMigracaoAtualizacaoEnvioDTO objetivoAtualizadoDto)
     {
 
         var objetivo = await _context.ObjetivosMigracao
@@ -96,11 +113,16 @@ public class ObjetivoMigracaoController : ControllerBase
         if (objetivo == null)
             return NotFound();
 
-        objetivoAtualizado.Id = objetivo.Id;
+        objetivo.Titulo = objetivoAtualizadoDto.Titulo;
+        objetivo.Descricao = objetivoAtualizadoDto.Descricao;
+        objetivo.Tipo = (ObjetivoTipo)Enum.Parse(typeof(ObjetivoTipo), objetivoAtualizadoDto.Tipo, true);
+        objetivo.Prioridade = (ObjetivoPrioridade)Enum.Parse(typeof(ObjetivoPrioridade), objetivoAtualizadoDto.Prioridade, true);
+        objetivo.Status = (ObjetivoStatus)Enum.Parse(typeof(ObjetivoStatus), objetivoAtualizadoDto.Status, true);
 
-        _context.ObjetivosMigracao.Update(objetivoAtualizado);
+
+        _context.ObjetivosMigracao.Update(objetivo);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("Get", new { id = objetivoAtualizado.Id }, objetivoAtualizado);
+        return CreatedAtAction("Get", new { id = objetivo.Id }, objetivo);
     }
 }

@@ -21,14 +21,13 @@ public class MembroEquipeController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> PostAsync(MembroEquipeCadastroEnvioDTO novoMembroDTO)
     {
-        Console.WriteLine(novoMembroDTO.IdEquipe);
         MembroEquipe novoMembro = new()
         {
-            IdEquipe = novoMembroDTO.IdEquipe,   
+            IdEquipe = novoMembroDTO.IdEquipe,
             Nome = novoMembroDTO.Nome,
             Email = novoMembroDTO.Email,
             Telefone = novoMembroDTO.Telefone,
-            Posicao = (PosicaoEquipe) Enum.Parse(typeof(PosicaoEquipe),novoMembroDTO.Posicao, true) 
+            Posicao = (PosicaoEquipe)Enum.Parse(typeof(PosicaoEquipe), novoMembroDTO.Posicao, true)
         };
 
         await _context.MembrosEquipe.AddAsync(novoMembro);
@@ -53,15 +52,27 @@ public class MembroEquipeController : ControllerBase
 
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<MembroEquipe>> GetAsync(int id)
+    public async Task<ActionResult<MembroEquipeRetornoDTO>> GetAsync(int id)
     {
         var membroLocalizado = await _context.MembrosEquipe
+                                        .Include(me => me.Equipe)
                                         .FirstOrDefaultAsync(c => c.Id == id);
 
         if (membroLocalizado == null)
             return NotFound();
 
-        return membroLocalizado;
+        MembroEquipeRetornoDTO membroDTO = new()
+        {
+            Id = membroLocalizado.Id,
+            IdEquipe = membroLocalizado.IdEquipe, 
+            Equipe   = membroLocalizado.Equipe.Nome,
+            Nome = membroLocalizado.Nome,
+            Posicao = membroLocalizado.Posicao.ToString(),
+            Email = membroLocalizado.Email,
+            Telefone = membroLocalizado.Telefone
+        };
+
+        return membroDTO;
     }
 
     [HttpDelete("{id}")]
@@ -81,19 +92,23 @@ public class MembroEquipeController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateAsync(int id, MembroEquipe membroAtualizado)
+    public async Task<IActionResult> UpdateAsync(int id, MembrosEquipeAtualizacaoEnvioDTO membroAtualizadoDTO)
     {
         var membroLocalizado = await _context.MembrosEquipe
                                         .FirstOrDefaultAsync(d => d.Id == id);
 
         if (membroLocalizado == null)
             return NotFound();
+            
+        membroLocalizado.Nome = membroAtualizadoDTO.Nome;
+        membroLocalizado.Email = membroAtualizadoDTO.Email;
+        membroLocalizado.Telefone = membroAtualizadoDTO.Telefone;
+        membroLocalizado.Posicao = (PosicaoEquipe)Enum.Parse(typeof(PosicaoEquipe), 
+                                                                   membroAtualizadoDTO.Posicao, true);        
 
-        membroAtualizado.Id = membroLocalizado.Id;
-
-        _context.MembrosEquipe.Update(membroAtualizado);
+        _context.MembrosEquipe.Update(membroLocalizado);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetAsync), new { nome = membroAtualizado.Nome, id = membroAtualizado.Id }, membroAtualizado);
+        return CreatedAtAction("Get", new { id = membroLocalizado.Id }, membroLocalizado);
     }
 }

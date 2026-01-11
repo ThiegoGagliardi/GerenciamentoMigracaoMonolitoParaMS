@@ -101,12 +101,10 @@
             </div>
 
             <div class="form-group">
-                <label for="leadEquipe">Líder da Equipe (Nome ou ID):</label>
-                <input type="text" id="leadEquipe" required>
+                <label for="liderEquipe">Líder da Equipe:</label>
+                <input type="text" id="liderEquipe" required>
             </div>
-           
-            <!-- MembrosIds e MicroservicosSobResponsabilidadeIds serão vazios na criação e preenchidos via PUT/outras telas -->
-
+                       
             <button type="submit" id="CadastrarEquipe">Cadastrar Equipe</button>
             <br>
             <br>
@@ -146,18 +144,17 @@
             const messageDiv = document.getElementById('message');
             messageDiv.className = 'message';
             messageDiv.textContent = 'Enviando...';
-
-            // Coleta os dados do formulário
+            
             const projetoMigracaoId = document.getElementById('projetoMigracaoId').value;
             const nome = document.getElementById('nome').value;
             const descricao = document.getElementById('descricao').value;
-            const leadEquipe = document.getElementById('leadEquipe').value;
+            const liderEquipe = document.getElementById('liderEquipe').value;
 
             const data = {
                 projetoMigracaoId: projetoMigracaoId,
                 nome: nome,
                 descricao: descricao,
-                leadEquipe: leadEquipe,
+                liderEquipe: liderEquipe,
                 membrosIds: [],
                 microservicosSobResponsabilidadeIds: []
             };            

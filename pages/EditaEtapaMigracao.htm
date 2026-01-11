@@ -88,7 +88,7 @@
     <div id="loading" class="loading">Carregando...</div>
     <div id="message" class="message" style="display: none;"></div>
 
-       <form id="cadastroForm">
+       <form id="editaForm">
 
             <div class="form-group">
                 <label for="nomeEtapa">Nome da Etapa:</label>
@@ -190,7 +190,7 @@
         }
 
         function populateForm(data) {
-            console.log(data.dataFimEfetiva);
+            
             document.getElementById('nomeEtapa').value = data.nomeEtapa || '';
             document.getElementById('dataInicio').value = formatDate(new Date(data.dataInicio)) ;
             document.getElementById('dataFimPrevista').value = formatDate(new Date(data.dataFimPrevista));
@@ -284,7 +284,7 @@
                 if (!response.ok) throw new Error(`Erro: ${response.status}`);
 
                 showMessage('Dados deletados com sucesso.', 'success');
-                document.getElementById('formDominioNegocio').reset();
+                document.getElementById('editaForm').reset();
             } catch (error) {
                 if (error.name === 'AbortError') {
                     showMessage('Timeout: A requisição demorou muito.', 'error');

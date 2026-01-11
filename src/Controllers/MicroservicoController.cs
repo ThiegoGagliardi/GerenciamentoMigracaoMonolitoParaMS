@@ -37,16 +37,32 @@ public class MicroservicoController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<Microservico>> GetAsync(int id)
+    public async Task<ActionResult<MicroservicoRetornoDTO>> GetAsync(int id)
     {
 
         var microservicos = await _context.Microservicos
-                                        .FirstOrDefaultAsync(c => c.Id == id);
+                                          .Include(m => m.Equipe)
+                                          .FirstOrDefaultAsync(c => c.Id == id);
 
         if (microservicos == null)        
             return NotFound();
 
-        return microservicos; 
+        MicroservicoRetornoDTO microservicosDTO = new ()
+        {
+            Id = microservicos.Id,
+            ProjetoMigracaoId = microservicos.ProjetoMigracaoId,
+            IdEquipe = microservicos.Equipe.Id,
+            Equipe = microservicos.Equipe.Nome,
+            Nome = microservicos.Nome,
+            Descricao = microservicos.Descricao,
+            RepositorioCodigo = microservicos.RepositorioCodigo,
+            Tecnologias = microservicos.Tecnologias ,
+            Status = microservicos.Status.ToString(),
+            DataPrevisaoConclusao = microservicos.DataPrevisaoConclusao,
+            DataConclusao = microservicos.DataConclusao
+        };      
+
+        return microservicosDTO; 
     }
 
     [HttpDelete("{id}")]
@@ -85,7 +101,6 @@ public class MicroservicoController : ControllerBase
             Status = (MicroservicoStatus)Enum.Parse(typeof(MicroservicoStatus),  novoMicroservicoDTO.Status, true),
                        
             DataPrevisaoConclusao = novoMicroservicoDTO.DataPrevisaoConclusao
-
         };
 
         await _context.Microservicos.AddAsync(novoMicroservico);
@@ -94,7 +109,7 @@ public class MicroservicoController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateAsync(int id, Microservico microservico)
+    public async Task<IActionResult> UpdateAsync(int id, MicroservicoAtualizacaoEnvioDTO microservico)
     {
         var microservicoLocalizado = await _context.Microservicos
                                         .FirstOrDefaultAsync(d => d.Id == id);
@@ -102,11 +117,18 @@ public class MicroservicoController : ControllerBase
         if (microservicoLocalizado == null)
             return NotFound();
 
-        microservico.Id = microservicoLocalizado.Id;
-
-        _context.Microservicos.Update(microservico);
+        microservicoLocalizado.EquipeResponsavelId = microservico.IdEquipe;
+        microservicoLocalizado.Nome = microservico.Nome;
+        microservicoLocalizado.Descricao = microservico.Descricao;
+        microservicoLocalizado.RepositorioCodigo = microservico.RepositorioCodigo;
+        microservicoLocalizado.Tecnologias = microservico.Tecnologias;
+        microservicoLocalizado.Status = (MicroservicoStatus)Enum.Parse(typeof(MicroservicoStatus),  microservico.Status, true);
+        microservicoLocalizado.DataPrevisaoConclusao = microservico.DataPrevisaoConclusao;
+        microservicoLocalizado.DataConclusao = microservico.DataConclusao;
+        
+        _context.Microservicos.Update(microservicoLocalizado);
         await _context.SaveChangesAsync();
 
-        return CreatedAtAction("Get", new { id = microservico.Id }, microservico);
+        return CreatedAtAction("Get", new { id = microservicoLocalizado.Id }, microservicoLocalizado);
     }    
 }
