@@ -225,6 +225,12 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int>("DominioNegocioId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("Dominio_Negocio_Id");
+
                     b.Property<int>("EquipeResponsavelId")
                         .HasColumnType("int");
 
@@ -251,6 +257,9 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DominioNegocioId")
+                        .IsUnique();
 
                     b.HasIndex("EquipeResponsavelId");
 
@@ -422,6 +431,12 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
 
             modelBuilder.Entity("GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities.Microservico", b =>
                 {
+                    b.HasOne("GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities.DominioNegocio", "DominioNegocio")
+                        .WithOne("Microservico")
+                        .HasForeignKey("GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities.Microservico", "DominioNegocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities.Equipe", "Equipe")
                         .WithMany("MicroservicosSobResponsabilidade")
                         .HasForeignKey("EquipeResponsavelId")
@@ -433,6 +448,8 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                         .HasForeignKey("ProjetoMigracaoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("DominioNegocio");
 
                     b.Navigation("Equipe");
 
@@ -448,6 +465,11 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                         .IsRequired();
 
                     b.Navigation("Projeto");
+                });
+
+            modelBuilder.Entity("GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities.DominioNegocio", b =>
+                {
+                    b.Navigation("Microservico");
                 });
 
             modelBuilder.Entity("GerenciamentoMigracaoMonolitoParaMS.src.Domain.Entities.Equipe", b =>

@@ -93,8 +93,13 @@
 
             <div class="form-group">
                 <label for="equipeResponsavelId">ID da Equipe Responsável:</label>
-                <input type="text" id="equipeResponsavelId" placeholder="ID da Equipe" required>
+                <input type="text" id="equipeResponsavelId" placeholder="ID da Equipe">
             </div>
+
+            <div class="form-group">
+                <label for="DominioNegocioId">ID domínio Negócio :</label>
+                <input type="text" id="DominioNegocioId" placeholder="ID Domínio Negócio" required>
+            </div>            
 
             <div class="form-group">
                 <label for="nome">Nome do Microserviço:</label>
@@ -156,7 +161,8 @@
 
             // Coleta os dados do formulário
             const projetoMigracaoId = document.getElementById('projetoMigracaoId').value;            
-            const equipeResponsavelId = document.getElementById('equipeResponsavelId').value;
+            const equipeResponsavelId = document.getElementById('equipeResponsavelId').value;            
+            const DominioNegocioId = document.getElementById('DominioNegocioId').value;
             const nome = document.getElementById('nome').value;
             const descricao = document.getElementById('descricao').value;
             const repositorioCodigo = document.getElementById('repositorioCodigo').value;
@@ -167,6 +173,7 @@
             const data = {
                 projetoMigracaoId: projetoMigracaoId,                
                 equipeResponsavelId: equipeResponsavelId,
+                DominioNegocioId: DominioNegocioId,  
                 nome: nome,
                 descricao: descricao,
                 repositorioCodigo: repositorioCodigo,

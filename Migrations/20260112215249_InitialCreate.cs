@@ -182,6 +182,7 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Id_Projeto_Migracao = table.Column<int>(type: "int", nullable: false),
                     EquipeResponsavelId = table.Column<int>(type: "int", nullable: false),
+                    Dominio_Negocio_Id = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
                     Nome = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Descricao = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     RepositorioCodigo = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
@@ -193,6 +194,12 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Microservico", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Microservico_Dominio_Negocio_Dominio_Negocio_Id",
+                        column: x => x.Dominio_Negocio_Id,
+                        principalTable: "Dominio_Negocio",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Microservico_Equipe_EquipeResponsavelId",
                         column: x => x.EquipeResponsavelId,
@@ -233,6 +240,12 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
                 column: "Id_Projeto_Migracao");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Microservico_Dominio_Negocio_Id",
+                table: "Microservico",
+                column: "Dominio_Negocio_Id",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Microservico_EquipeResponsavelId",
                 table: "Microservico",
                 column: "EquipeResponsavelId");
@@ -252,9 +265,6 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Dominio_Negocio");
-
-            migrationBuilder.DropTable(
                 name: "Etapa_Migracao");
 
             migrationBuilder.DropTable(
@@ -268,6 +278,9 @@ namespace GerenciamentoMigracaoMonolitoParaMS.Migrations
 
             migrationBuilder.DropTable(
                 name: "Objetivo_Migracao");
+
+            migrationBuilder.DropTable(
+                name: "Dominio_Negocio");
 
             migrationBuilder.DropTable(
                 name: "Equipe");

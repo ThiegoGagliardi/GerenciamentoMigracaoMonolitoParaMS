@@ -17,6 +17,12 @@ public class MicroservicoConfiguration : IEntityTypeConfiguration<Microservico>
                .HasColumnName("Id_Projeto_Migracao") 
                .IsRequired()
                .HasColumnType("int");
+               
+        builder.Property(m => m.DominioNegocioId)
+               .HasColumnName("Dominio_Negocio_Id") 
+               .IsRequired()
+               .HasDefaultValue(0)
+               .HasColumnType("int"); 
 
         builder.Property(m => m.Nome)
                .IsRequired()

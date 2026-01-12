@@ -42,6 +42,7 @@ public class MicroservicoController : ControllerBase
 
         var microservicos = await _context.Microservicos
                                           .Include(m => m.Equipe)
+                                          .Include(m => m.DominioNegocio)
                                           .FirstOrDefaultAsync(c => c.Id == id);
 
         if (microservicos == null)        
@@ -52,6 +53,8 @@ public class MicroservicoController : ControllerBase
             Id = microservicos.Id,
             ProjetoMigracaoId = microservicos.ProjetoMigracaoId,
             IdEquipe = microservicos.Equipe.Id,
+            DominioNegocioId = microservicos.DominioNegocio.Id,
+            DominioNegocio = microservicos.DominioNegocio.Nome,
             Equipe = microservicos.Equipe.Nome,
             Nome = microservicos.Nome,
             Descricao = microservicos.Descricao,
@@ -86,7 +89,9 @@ public class MicroservicoController : ControllerBase
     {
         Microservico novoMicroservico =  new ()
         {
-            ProjetoMigracaoId = novoMicroservicoDTO.ProjetoMigracaoId,            
+            ProjetoMigracaoId = novoMicroservicoDTO.ProjetoMigracaoId,
+
+            DominioNegocioId =  novoMicroservicoDTO.DominioNegocioId,
                        
             EquipeResponsavelId = novoMicroservicoDTO.EquipeResponsavelId,
 
@@ -111,13 +116,13 @@ public class MicroservicoController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateAsync(int id, MicroservicoAtualizacaoEnvioDTO microservico)
     {
-        var microservicoLocalizado = await _context.Microservicos
+        var microservicoLocalizado = await _context.Microservicos                                              
                                         .FirstOrDefaultAsync(d => d.Id == id);
 
         if (microservicoLocalizado == null)
             return NotFound();
 
-        microservicoLocalizado.EquipeResponsavelId = microservico.IdEquipe;
+        microservicoLocalizado.EquipeResponsavelId = microservico.IdEquipe;        
         microservicoLocalizado.Nome = microservico.Nome;
         microservicoLocalizado.Descricao = microservico.Descricao;
         microservicoLocalizado.RepositorioCodigo = microservico.RepositorioCodigo;

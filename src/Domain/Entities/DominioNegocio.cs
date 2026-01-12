@@ -11,4 +11,5 @@ public class DominioNegocio
      public string ResponsavelDominio { get; set; } = string.Empty;
      public DominioStatusMigracao StatusMigracao { get; set; }
      public ProjetoMigracao? Projeto { get; set; }     
+	 public Microservico? Microservico { get; set; }     
 }
